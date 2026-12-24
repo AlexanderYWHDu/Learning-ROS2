@@ -5,7 +5,7 @@
   <version>0.0.0</version>
   <description>Real-time LiDAR data processing and visualization
   for the MentorPi Ackermann robot.</description>
-  <maintainer email="mambaout.com">ubuntu</maintainer>
+  <maintainer email="aaa@example.com">AAA</maintainer>
   <license>TODO: License declaration</license>
 
   <depend>rclpy</depend>

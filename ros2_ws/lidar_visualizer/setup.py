@@ -14,7 +14,7 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='AAA',
-    maintainer_email='mambaout.com',
+    maintainer_email='aaa@example.com',
     description='TODO: Package description',
     license='TODO: License declaration',
     tests_require=['pytest'],
