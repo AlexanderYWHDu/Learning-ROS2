@@ -3,8 +3,9 @@
 <package format="3">
   <name>lidar_visualizer</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="11306260+liangfuyuan@user.noreply.gitee.com">ubuntu</maintainer>
+  <description>Real-time LiDAR data processing and visualization
+  for the MentorPi Ackermann robot.</description>
+  <maintainer email="mambaout.com">ubuntu</maintainer>
   <license>TODO: License declaration</license>
 
   <depend>rclpy</depend>
