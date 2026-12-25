@@ -1,0 +1,54 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Enabled: true
+  Global Options:
+    Background Color: 19; 26; 35
+    Fixed Frame: lidar_frame
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: 0.5 m grid
+      Cell Size: 0.5
+      Plane: XY
+      Plane Cell Count: 20
+      Alpha: 0.35
+      Enabled: true
+      Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Sector
+      Enabled: true
+      Value: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /lesson/sector
+    - Class: rviz_default_plugins/Marker
+      Name: Stop preview
+      Enabled: true
+      Value: true
+      Topic:
+        Depth: 1
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /lesson/stop_status
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Scale: 175
+      Angle: 0
+      X: 0
+      Y: 0
+      Target Frame: <Fixed Frame>
+  Value: true
+Window Geometry:
+  Width: 1060
+  Height: 760

@@ -2,7 +2,7 @@
 
 让 MentorPi-A1 在没有预先地图的家里，从 Home 出发，自己选择探索路线，找到指定站点，按顺序停靠，再返回出发点。第一版用停车等待模拟配送，全程空载。
 
-**当前进度**　Phase 0。已通过 VS Code Remote SSH 登录树莓派，在 MentorPi 容器中读取实车雷达数据，并核对了宿主机与容器的共享目录。下一步在共享目录的独立子目录中建立 Git 工作副本，验证写权限，编写第一个雷达订阅节点。最终演示和验收指标仍为计划。
+**当前进度**　已在电脑的 [Humble 开发容器](docs/02-humble-docker.md) 中接收[实车雷达](examples/lidar_sector/README.md)，完成[阿克曼运动学](examples/ackermann_control/README.md)和[停车决策预览](examples/ackermann_control/STOP.md)。实车仅做了只读验证，控制源互斥、转向标定和底盘断联停车仍待验证。
 
 [最终演示](#最终演示) · [硬件与场地](#硬件与场地) · [八个开发阶段](#八个开发阶段) · [近期学习清单](#近期学习清单) · [开发与版本管理](#开发与版本管理) · [验收与实验](#验收与实验)
 
@@ -39,7 +39,7 @@
 | 实车 | MentorPi-A1 阿克曼底盘，树莓派 5、STM32 控制器、深度相机和激光雷达 |
 | 雷达 | 实车使用 `sclidar`，节点 `/sclidar_node` 在 `/scan_raw` 发布 `sensor_msgs/msg/LaserScan`。实测接收频率约 10 Hz，每圈约 400 个方向，角度间隔 0.9° |
 | 深度相机 | 厂商模型中相机坐标原点离地约 12 cm。实车型号、光心高度、俯仰角和有效识别距离待测 |
-| 车辆运动 | 厂商参数给出轴距约 0.145 m、最大转角约 29°。按自行车模型估算，后轴中心最小转弯半径约 0.26 m。规划还需考虑车身外廓和实测偏差 |
+| 车辆运动 | 车端源码给出轴距 0.145 m、轮距 0.133 m、轮径 0.067 m。车端转角软件限幅为 ±40°，资料包为 29°，实车可用转角和最小转弯半径待标定。见[阿克曼控制实验](examples/ackermann_control/README.md) |
 | 里程计 | 资料版代码使用速度指令积分。核对车上代码和编码器反馈后，再确定状态估计方案 |
 
 直接使用家中同一楼层的可通行区域，保留家具和走廊布局。初期从一个房间开始，验证后扩展到多个房间。关闭的房门、无法穿过的窄缝和不可观测区域不计入已探索范围。
@@ -95,6 +95,8 @@ ros2 topic hz /chatter
 
 ### 第 5～9 课 · 连接实车
 
+动手练习：[实车第一课 · 创建 Python 功能包，订阅激光雷达](docs/01-lidar-reader.md)。用第 2、3 课的建包和订阅知识完成第 7 课的实车读取。
+
 - [ ] **第 5 课**　用 VS Code Remote SSH 连接树莓派，区分宿主机和容器，确认共享目录和 Git 工作副本。
 - [ ] **第 6 课**　记录实车 ROS 2 版本、节点、话题和坐标系，画出传感器到控制器的数据流。
 - [ ] **第 7 课**　订阅实际的 `LaserScan` 话题，打印有效量测和频率。只读数据，不发运动指令。
@@ -103,9 +105,12 @@ ros2 topic hz /chatter
 
 ## 开发与版本管理
 
+电脑端优先使用 [Humble 开发容器](docs/02-humble-docker.md)。用 VS Code 重新在容器中打开项目，在新终端运行 `bash examples/lidar_sector/run.sh demo` 即可观察模拟雷达。前面的 Lyrical 命令仅用于原 WSL 环境。
+
 | 位置 | 已知状态 | 分工 |
 | --- | --- | --- |
 | Windows | 已安装 VS Code、Git 和 SSH，仓库目录为 `Learning-ROS2-1` | 编辑文档，通过 Remote SSH 连接小车 |
+| 电脑 Docker | Ubuntu 22.04、ROS 2 Humble、Python 3.10、amd64 | 以 `ubuntu` 运行，在 `/workspaces/Learning-ROS2` 开发，使用 RViz、Gazebo 和 Nav2 |
 | WSL 2 | Ubuntu 26.04.1 LTS、ROS 2 Lyrical、Git、colcon。原有练习在 `~/ros2_learning` | ROS 2 入门、算法验证和仿真。保留旧练习，和项目工作副本分开 |
 | 树莓派宿主机 | Debian 12、ARM64、用户 `pi`、Git 2.39.5 | 在 `/home/pi/docker/tmp/Learning-ROS2` 编辑项目并执行 Git 操作 |
 | 树莓派 Docker | 容器 `MentorPi`，Ubuntu 22.04.4、ROS 2 Humble、Python 3.10.12、用户 `ubuntu` | 在 `/home/ubuntu/shared/Learning-ROS2/ros2_ws` 构建和运行自己的功能包 |
