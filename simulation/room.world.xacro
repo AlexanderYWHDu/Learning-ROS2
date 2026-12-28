@@ -1,0 +1,157 @@
+<?xml version="1.0"?>
+<sdf version="1.6" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="course" default="false"/>
+  <xacro:arg name="mapping" default="false"/>
+  <xacro:arg name="drift" default="false"/>
+  <xacro:arg name="rate" default="1000"/>
+  <xacro:macro name="paint" params="color">
+    <material><ambient>${color} 1</ambient><diffuse>${color} 1</diffuse></material>
+  </xacro:macro>
+  <xacro:macro name="block" params="id pose size color">
+    <visual name="${id}"><pose>${pose} 0 0 0</pose>
+      <geometry><box><size>${size}</size></box></geometry>
+      <xacro:paint color="${color}"/>
+    </visual>
+  </xacro:macro>
+  <xacro:macro name="solid" params="id pose size color">
+    <collision name="${id}_collision"><pose>${pose} 0 0 0</pose>
+      <geometry><box><size>${size}</size></box></geometry>
+    </collision>
+    <xacro:block id="${id}" pose="${pose}" size="${size}" color="${color}"/>
+  </xacro:macro>
+  <xacro:macro name="mass" params="kg inertia">
+    <inertial><mass>${kg}</mass>
+      <inertia><ixx>${inertia}</ixx><iyy>${inertia}</iyy><izz>${inertia}</izz></inertia>
+    </inertial>
+  </xacro:macro>
+  <xacro:macro name="wheel" params="id x y parent">
+    <link name="${id}">
+      <pose>${x} ${y} 0 0 0 0</pose>
+      <xacro:mass kg="0.055" inertia="0.000032"/>
+      <collision name="tire"><pose>0 0 0 1.57079633 0 0</pose>
+        <geometry><cylinder><radius>0.0335</radius><length>0.021</length></cylinder></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+      </collision>
+      <visual name="rubber"><pose>0 0 0 1.57079633 0 0</pose>
+        <geometry><cylinder><radius>0.0335</radius><length>0.021</length></cylinder></geometry>
+        <xacro:paint color="0.045 0.055 0.07"/>
+      </visual>
+      <visual name="hub"><pose>0 0 0 1.57079633 0 0</pose>
+        <geometry><cylinder><radius>0.018</radius><length>0.023</length></cylinder></geometry>
+        <xacro:paint color="0.85 0.47 0.08"/>
+      </visual>
+    </link>
+    <joint name="${id}_spin" type="revolute">
+      <parent>${parent}</parent><child>${id}</child>
+      <axis><xyz>0 1 0</xyz><dynamics><damping>0.0001</damping></dynamics></axis>
+    </joint>
+  </xacro:macro>
+  <xacro:macro name="side" params="id y">
+    <link name="${id}_pivot">
+      <pose>0.0725 ${y} 0 0 0 0</pose><xacro:mass kg="0.02" inertia="0.00001"/>
+    </link>
+    <joint name="${id}_steer" type="revolute">
+      <parent>base_link</parent><child>${id}_pivot</child>
+      <axis><xyz>0 0 1</xyz><limit><lower>-0.60</lower><upper>0.60</upper></limit>
+        <dynamics><damping>0.02</damping></dynamics></axis>
+    </joint>
+    <xacro:wheel id="front_${id}" x="0.0725" y="${y}" parent="${id}_pivot"/>
+    <xacro:wheel id="rear_${id}" x="-0.0725" y="${y}" parent="base_link"/>
+  </xacro:macro>
+  <world name="room">
+    <gravity>0 0 -9.81</gravity>
+    <physics name="ode" type="ode"><max_step_size>0.001</max_step_size>
+      <real_time_update_rate>$(arg rate)</real_time_update_rate></physics>
+    <include><uri>model://sun</uri></include>
+    <xacro:if value="$(arg course)">
+      <gui><camera name="overview"><pose>0 -1.3 4.9 0 1.31 1.57079633</pose></camera></gui>
+      <model name="test_track">
+        <static>true</static>
+        <link name="track">
+          <xacro:solid id="floor" pose="0 0 -0.025" size="7 6 0.05" color="0.16 0.22 0.26"/>
+          <xacro:if value="$(arg mapping)">
+            <xacro:solid id="north" pose="0 2.08 0.20" size="3.64 0.08 0.40" color="0.75 0.82 0.83"/>
+            <xacro:solid id="south" pose="0 -0.68 0.10" size="3.64 0.08 0.20" color="0.75 0.82 0.83"/>
+            <xacro:solid id="west" pose="-1.78 0.70 0.20" size="0.08 2.68 0.40" color="0.46 0.63 0.68"/>
+            <xacro:solid id="east" pose="1.78 0.70 0.20" size="0.08 2.68 0.40" color="0.46 0.63 0.68"/>
+            <xacro:solid id="island" pose="0 0.70 0.18" size="1.02 0.40 0.36" color="0.75 0.45 0.20"/>
+            <xacro:solid id="shelf" pose="-1.30 1.89 0.24" size="0.88 0.30 0.48" color="0.20 0.55 0.48"/>
+            <xacro:solid id="crate" pose="1.55 -0.45 0.15" size="0.38 0.38 0.30" color="0.87 0.60 0.16"/>
+          </xacro:if>
+        </link>
+      </model>
+    </xacro:if>
+    <xacro:unless value="$(arg course)">
+    <gui><camera name="overview"><pose>-0.73 -1.28 1.07 0 0.53 0.86</pose></camera></gui>
+    <model name="room_shell">
+      <static>true</static>
+      <link name="walls">
+        <xacro:solid id="floor" pose="0.4 0 -0.025" size="3.2 2.6 0.05" color="0.59 0.52 0.43"/>
+        <xacro:solid id="north" pose="0.4 1.25 0.36" size="3.2 0.08 0.72" color="0.79 0.83 0.81"/>
+        <xacro:solid id="east" pose="1.96 0 0.36" size="0.08 2.6 0.72" color="0.48 0.64 0.67"/>
+        <xacro:solid id="south" pose="0.4 -1.25 0.09" size="3.2 0.08 0.18" color="0.8 0.8 0.75"/>
+        <xacro:solid id="west" pose="-1.16 0 0.09" size="0.08 2.6 0.18" color="0.8 0.8 0.75"/>
+        <xacro:solid id="bench" pose="0.66 1.02 0.19" size="1.12 0.35 0.38" color="0.14 0.28 0.31"/>
+        <xacro:block id="counter" pose="0.66 1.02 0.4" size="1.15 0.37 0.04" color="0.7 0.45 0.22"/>
+        <xacro:block id="lane_a" pose="0.35 0.24 0.001" size="1.27 0.012 0.001" color="0.94 0.86 0.62"/>
+        <xacro:block id="lane_b" pose="0.35 -0.24 0.001" size="1.27 0.012 0.001" color="0.94 0.86 0.62"/>
+      </link>
+    </model>
+    <model name="parcel"><static>true</static><pose>1.02 0 0 0 0 0</pose>
+      <link name="box">
+        <xacro:solid id="carton" pose="0 0 0.14" size="0.24 0.34 0.28" color="0.78 0.42 0.16"/>
+        <xacro:block id="tape" pose="0 0 0.141" size="0.242 0.048 0.282" color="0.94 0.74 0.48"/>
+        <xacro:block id="label" pose="-0.121 0.09 0.19" size="0.003 0.085 0.06" color="0.96 0.95 0.9"/>
+      </link>
+    </model>
+    </xacro:unless>
+    <model name="courier">
+      <xacro:if value="$(arg course)"><pose>0.0725 0 0.034 0 0 0</pose></xacro:if>
+      <xacro:unless value="$(arg course)"><pose>0 0 0.034 0 0 0</pose></xacro:unless>
+      <link name="base_link">
+        <inertial><mass>1.1</mass><inertia><ixx>0.0015</ixx><iyy>0.0045</iyy><izz>0.0055</izz></inertia></inertial>
+        <xacro:solid id="body" pose="0 0 0.009" size="0.204 0.094 0.046" color="0.05 0.22 0.28"/>
+        <xacro:block id="deck" pose="0 0 0.036" size="0.21 0.126 0.009" color="0.97 0.61 0.04"/>
+        <xacro:block id="light" pose="0.103 0 0.02" size="0.004 0.076 0.012" color="1 0.98 0.80"/>
+        <visual name="lidar"><pose>0 0 0.058 0 0 0</pose>
+          <geometry><cylinder><radius>0.026</radius><length>0.035</length></cylinder></geometry>
+          <xacro:paint color="0.085 0.11 0.14"/>
+        </visual>
+        <sensor name="laser" type="ray">
+          <pose>0 0 0.059 0 0 0</pose><always_on>true</always_on><update_rate>10</update_rate>
+          <ray><scan><horizontal><samples>400</samples><resolution>1</resolution>
+            <min_angle>0</min_angle><max_angle>6.267477344</max_angle></horizontal></scan>
+            <range><min>0.10</min><max>10.0</max><resolution>0.001</resolution></range>
+            <xacro:if value="$(arg mapping)">
+              <noise><type>gaussian</type><mean>0</mean><stddev>0.006</stddev></noise>
+            </xacro:if>
+          </ray>
+          <plugin name="scan" filename="libgazebo_ros_ray_sensor.so">
+            <ros><remapping>~/out:=/sim/scan</remapping></ros>
+            <output_type>sensor_msgs/LaserScan</output_type><frame_name>lidar_frame</frame_name>
+          </plugin>
+        </sensor>
+      </link>
+      <xacro:side id="left" y="0.0665"/>
+      <xacro:side id="right" y="-0.0665"/>
+      <plugin name="drive" filename="libgazebo_ros_ackermann_drive.so">
+        <ros><namespace>/sim</namespace></ros>
+        <front_left_joint>front_left_spin</front_left_joint><front_right_joint>front_right_spin</front_right_joint>
+        <rear_left_joint>rear_left_spin</rear_left_joint><rear_right_joint>rear_right_spin</rear_right_joint>
+        <left_steering_joint>left_steer</left_steering_joint><right_steering_joint>right_steer</right_steering_joint>
+        <max_speed>0.10</max_speed><max_steer>0.43633</max_steer>
+        <max_steering_angle>1</max_steering_angle><update_rate>200</update_rate>
+        <left_steering_pid_gain>0.55 0 0.002</left_steering_pid_gain>
+        <right_steering_pid_gain>0.55 0 0.002</right_steering_pid_gain>
+        <linear_velocity_pid_gain>0.035 0 0</linear_velocity_pid_gain>
+        <odometry_frame>odom</odometry_frame><robot_base_frame>base_link</robot_base_frame>
+        <publish_odom>true</publish_odom>
+        <!-- Only one odom to base_link broadcaster at a time. -->
+        <xacro:unless value="$(arg drift)"><publish_odom_tf>$(arg mapping)</publish_odom_tf></xacro:unless>
+        <xacro:if value="$(arg drift)"><publish_odom_tf>false</publish_odom_tf></xacro:if>
+        <publish_wheel_tf>false</publish_wheel_tf><publish_distance>false</publish_distance>
+        <publish_steerangle>false</publish_steerangle>
+      </plugin>
+    </model>
+  </world>
+</sdf>

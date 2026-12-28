@@ -1,0 +1,41 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Enabled: true
+  Global Options:
+    Background Color: 20; 30; 42
+    Fixed Frame: world
+    Frame Rate: 25
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: 0.25 m
+      Cell Size: 0.25
+      Plane: XY
+      Plane Cell Count: 32
+      Alpha: 0.16
+      Enabled: true
+      Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Tracking
+      Enabled: true
+      Topic:
+        Depth: 1
+        Reliability Policy: Reliable
+        Value: /sim/tracking
+      Value: true
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Scale: {scale}
+      Angle: 0
+      X: {x}
+      Y: {y}
+      Target Frame: <Fixed Frame>
+  Value: true
+Window Geometry:
+  Width: 1120
+  Height: 820
