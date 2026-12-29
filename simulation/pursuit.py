@@ -44,10 +44,15 @@ def steering(rear, yaw, goal):
 
 
 class Path:
-    def __init__(self, name):
-        self.points = reference(name)
+    def __init__(self, name=None, *, points=None):
+        self.points = reference(name) if points is None else np.asarray(points, dtype=float)
+        if (self.points.ndim != 2 or self.points.shape[1] != 2 or len(self.points) < 2
+                or not np.isfinite(self.points).all()):
+            raise ValueError('Need at least two finite (x,y) points')
         self.segments = np.diff(self.points, axis=0)
         self.lengths = np.linalg.norm(self.segments, axis=1)
+        if np.any(self.lengths <= 1e-10):
+            raise ValueError('Repeated consecutive points')
         self.arc = np.r_[0., self.lengths.cumsum()]
         self.total = self.arc[-1]
         self.progress = 0.0
@@ -55,7 +60,7 @@ class Path:
     def at(self, distance):
         return np.array([np.interp(distance, self.arc, col) for col in self.points.T])
 
-    def update(self, rear):
+    def update(self, rear, lookahead=LOOKAHEAD):
         # 只在上次进度附近投影。八字交点有两个合法位置，不能全局找最近点。
         start = max(0, self.arc.searchsorted(self.progress - 0.04) - 1)
         end = min(len(self.segments), self.arc.searchsorted(self.progress + 0.12))
@@ -66,7 +71,7 @@ class Path:
         k = errors.argmin()
         along = self.arc[start+k] + frac[k] * self.lengths[start+k]
         self.progress = max(self.progress, along)
-        goal = self.at(self.progress + LOOKAHEAD)
+        goal = self.at(self.progress + lookahead)
         return goal, float(errors[k])
 
     def finished(self, rear):

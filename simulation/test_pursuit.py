@@ -50,6 +50,21 @@ class TestPursuit(unittest.TestCase):
         path.update(path.at(0.09))
         self.assertAlmostEqual(path.progress, 0.10)
 
+    def test_custom_route_lookahead_and_stop(self):
+        path = Path(points=[(-.2, .3), (-.1, .3), (.1, .3)])
+        ahead, error = path.update(np.array([-.20, .31]), lookahead=.14)
+        np.testing.assert_allclose(ahead, [-.06, .3])
+        self.assertAlmostEqual(error, .01)
+        for x in (-.10, 0., .095):
+            ahead, _ = path.update(np.array([x, .3]), lookahead=.14)
+        np.testing.assert_allclose(ahead, [.1, .3])
+        self.assertTrue(path.finished(np.array([.095, .3])))
+
+    def test_reject_degenerate_path(self):
+        for points in [[], [(1., 0.)], [(0., 0.), (0., 0.)], [(1., 1.), (math.nan, 1.)]]:
+            with self.assertRaises(ValueError):
+                Path(points=points)
+
 
 if __name__ == '__main__':
     unittest.main()

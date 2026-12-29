@@ -28,7 +28,7 @@ bash examples/ackermann_control/run_stop.sh 192.0.2.10
 
 两条阈值形成滞回区。同样是 0.60 m，靠近时可以保持预览前进，刚停过车时继续等待。若反复显示 STALE，核实电脑和小车的时间同步。程序还会以本机单调时钟检查接收间隔。
 
-[stop_logic.py](stop_logic.py) 做判断，[stop_preview.py](stop_preview.py) 用独立的 20 Hz 定时器输出状态。断流时扫描回调不会再被调用，定时器仍能把输出置零。进程退出、网络中断后实车底板是否停转，需要独立验证。
+[停车算法](../../ros2_ws/src/mentorpi_preview/mentorpi_preview/stop_logic.py) 做判断，[stop_preview.py](stop_preview.py) 用独立的 20 Hz 定时器输出状态。断流时扫描回调不会再被调用，定时器仍能把输出置零。进程退出、网络中断后实车底板是否停转，需要独立验证。车端只发布诊断的版本见[第 13 节](../../docs/05-stop-preview.md)。
 
 ## 本机复测
 

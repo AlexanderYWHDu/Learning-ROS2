@@ -1,0 +1,38 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Enabled: true
+  Global Options:
+    Background Color: 20; 30; 42
+    Fixed Frame: map
+    Frame Rate: 20
+  Displays:
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Planning
+      Enabled: true
+      Topic:
+        Value: /lesson/planning
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+      Value: true
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/SetInitialPose
+      Topic: /lesson/start
+    - Class: rviz_default_plugins/SetGoal
+      Topic: /lesson/goal
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Scale: 160
+      Angle: 0
+      X: 0
+      Y: 0.70
+      Target Frame: <Fixed Frame>
+  Value: true
+Window Geometry:
+  Width: 1170
+  Height: 820

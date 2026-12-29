@@ -1,0 +1,14 @@
+# Local tracking from an approximate pickup station. Applied over amcl.yaml.
+amcl:
+  ros__parameters:
+    base_frame_id: rear_axle
+    alpha1: 0.02
+    alpha2: 0.025
+    alpha3: 0.04
+    alpha4: 0.014
+    min_particles: 650
+    max_particles: 2400
+    update_min_d: 0.008
+    update_min_a: 0.015
+    sigma_hit: 0.045
+    max_beams: 100

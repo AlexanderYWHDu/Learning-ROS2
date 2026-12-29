@@ -3,6 +3,8 @@
   <xacro:arg name="course" default="false"/>
   <xacro:arg name="mapping" default="false"/>
   <xacro:arg name="drift" default="false"/>
+  <xacro:arg name="localize" default="false"/>
+  <xacro:arg name="delivery" default="false"/>
   <xacro:arg name="rate" default="1000"/>
   <xacro:macro name="paint" params="color">
     <material><ambient>${color} 1</ambient><diffuse>${color} 1</diffuse></material>
@@ -106,7 +108,13 @@
     </model>
     </xacro:unless>
     <model name="courier">
-      <xacro:if value="$(arg course)"><pose>0.0725 0 0.034 0 0 0</pose></xacro:if>
+      <xacro:if value="$(arg course)">
+        <xacro:if value="$(arg delivery)"><pose>-1.17 0.64 0.034 0 0 0</pose></xacro:if>
+        <xacro:unless value="$(arg delivery)">
+          <xacro:if value="$(arg localize)"><pose>-1.17 1.04 0.034 0 0 -1.57079633</pose></xacro:if>
+          <xacro:unless value="$(arg localize)"><pose>0.0725 0 0.034 0 0 0</pose></xacro:unless>
+        </xacro:unless>
+      </xacro:if>
       <xacro:unless value="$(arg course)"><pose>0 0 0.034 0 0 0</pose></xacro:unless>
       <link name="base_link">
         <inertial><mass>1.1</mass><inertia><ixx>0.0015</ixx><iyy>0.0045</iyy><izz>0.0055</izz></inertia></inertial>
@@ -147,8 +155,10 @@
         <odometry_frame>odom</odometry_frame><robot_base_frame>base_link</robot_base_frame>
         <publish_odom>true</publish_odom>
         <!-- Only one odom to base_link broadcaster at a time. -->
-        <xacro:unless value="$(arg drift)"><publish_odom_tf>$(arg mapping)</publish_odom_tf></xacro:unless>
-        <xacro:if value="$(arg drift)"><publish_odom_tf>false</publish_odom_tf></xacro:if>
+        <xacro:property name="relative_tf" value="$(arg localize)"/>
+        <xacro:property name="biased_tf" value="$(arg drift)"/>
+        <xacro:property name="room_tf" value="$(arg mapping)"/>
+        <publish_odom_tf>${room_tf and not (relative_tf or biased_tf)}</publish_odom_tf>
         <publish_wheel_tf>false</publish_wheel_tf><publish_distance>false</publish_distance>
         <publish_steerangle>false</publish_steerangle>
       </plugin>

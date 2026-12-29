@@ -2,7 +2,9 @@
 
 让 MentorPi-A1 在没有预先地图的家里，从 Home 出发，自己选择探索路线，找到指定站点，按顺序停靠，再返回出发点。第一版用停车等待模拟配送，全程空载。
 
-**当前进度**　已在电脑的 [Humble 开发容器](docs/02-humble-docker.md) 中接收[实车雷达](examples/lidar_sector/README.md)，完成[阿克曼运动学](examples/ackermann_control/README.md)和[停车决策预览](examples/ackermann_control/STOP.md)。实车仅做了只读验证，控制源互斥、转向标定和底盘断联停车仍待验证。
+**当前进度**　电脑端已完成 [AMCL 自主送货仿真](simulation/DELIVERY_AMCL.md)和[纸箱避障实验](simulation/AVOID.md)。实车已在 [Humble 开发容器](docs/02-humble-docker.md) 中验证[雷达读取](examples/lidar_sector/README.md)和[停车决策预览](examples/ackermann_control/STOP.md)，尚未用本项目驱动底盘。
+
+**实车接入**　[第 12 节实车检查](docs/04-mentorpi-inventory.md)确认当前里程计依赖速度指令积分。[第 13 节停车预览包](docs/05-stop-preview.md)已在树莓派上读到真实雷达。[第 14 节 rosbag2 回放](docs/06-rosbag.md)用 134 帧实车雷达在电脑上复现了停车判断。下一步按[实车集成路线](docs/03-sim-to-real.md)核对 EKF 告警、控制源和停车保护。
 
 [最终演示](#最终演示) · [硬件与场地](#硬件与场地) · [八个开发阶段](#八个开发阶段) · [近期学习清单](#近期学习清单) · [开发与版本管理](#开发与版本管理) · [验收与实验](#验收与实验)
 
