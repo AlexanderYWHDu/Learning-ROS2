@@ -2,9 +2,15 @@
 
 让 MentorPi-A1 在没有预先地图的家里，从 Home 出发，自己选择探索路线，找到指定站点，按顺序停靠，再返回出发点。第一版用停车等待模拟配送，全程空载。
 
-**当前进度**　电脑端已完成 [AMCL 自主送货仿真](simulation/DELIVERY_AMCL.md)和[纸箱避障实验](simulation/AVOID.md)。实车已在 [Humble 开发容器](docs/02-humble-docker.md) 中验证[雷达读取](examples/lidar_sector/README.md)和[停车决策预览](examples/ackermann_control/STOP.md)，尚未用本项目驱动底盘。
+**当前进度**　电脑端已完成 [AMCL 自主送货仿真](simulation/DELIVERY_AMCL.md)和[纸箱避障实验](simulation/AVOID.md)。实车已验证[雷达读取](examples/lidar_sector/README.md)和[停车决策预览](examples/ackermann_control/STOP.md)。[转向台架实验](docs/08-bench-preparation.md#首次转向台架实验)确认 3 号舵机位置值增大向左、减小向右，1500 目视回中。实际轮角未标定，尚未驱动后轮。
 
-**实车接入**　[第 12 节实车检查](docs/04-mentorpi-inventory.md)确认当前里程计依赖速度指令积分。[第 13 节停车预览包](docs/05-stop-preview.md)已在树莓派上读到真实雷达。[第 14 节 rosbag2 回放](docs/06-rosbag.md)用 134 帧实车雷达在电脑上复现了停车判断。下一步按[实车集成路线](docs/03-sim-to-real.md)核对 EKF 告警、控制源和停车保护。
+**实车接入**　[第 12 节实车检查](docs/04-mentorpi-inventory.md)确认当前里程计依赖速度指令积分。[第 13 节停车预览包](docs/05-stop-preview.md)已在树莓派上读到真实雷达。[第 14 节 rosbag2 回放](docs/06-rosbag.md)用 134 帧雷达复现停车判断。第 15 节先[模拟控制权冲突](docs/07-control-authority.md)，再[临时隔离并核对五个底盘接口](docs/08-bench-preparation.md)。隔离没有持久化。[第 16 节后轮转速与失联保护](docs/09-motor-watchdog.md)完成了车端数值对照和离线失联实验。按[实车集成路线](docs/03-sim-to-real.md)，轮动前仍需确认独立停机方式和下层失联保护。
+
+**第 17 节**　已确认 M2 接左后轮，M4 接右后轮。[底板失联锁定与首次轮动实验设计](docs/10-board-guard.md)在电脑上验证超时和重连逻辑。实车固件的超时行为、两轮实际转动方向仍待验证。
+
+**第 18 节上**　[后轮台架只读预检](docs/11-bench-observation.md)发现厂商控制来源已恢复，关节消息没有提供有效的双后轮速度。当前尚未轮动。
+
+**第 18 节下**　[RF2O 激光里程计方向实验](docs/12-rf2o.md)在树莓派独立 ROS 域中对照模拟前进 20 cm 和两段真实雷达数据。重排射线后前进符号正确，航向偏差待排查。未接入 EKF。
 
 [最终演示](#最终演示) · [硬件与场地](#硬件与场地) · [八个开发阶段](#八个开发阶段) · [近期学习清单](#近期学习清单) · [开发与版本管理](#开发与版本管理) · [验收与实验](#验收与实验)
 
