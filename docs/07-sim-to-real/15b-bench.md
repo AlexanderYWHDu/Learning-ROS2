@@ -1,4 +1,12 @@
-# 第 15 节下 · 读懂厂商启动文件，准备底盘台架实验
+# 第 15 节下 · 启动树与转向台架
+
+**学习目标**　从执行器反查发布者，核对转向通道和方向。
+
+[课程目录](../README.md) · [源码入口 · check_sources.py](../../ros2_ws/src/mentorpi_bringup/mentorpi_bringup/check_sources.py)
+
+## 核心原理与代码
+
+沿启动树反查每个控制接口的发布者。只读检查可以确认注册关系，实际消息与轮子动作需要分别记录。3 号舵机名义换算每 9° 对应 100 个位置单位，角度幅值仍需标定。
 
 先判断一个具体问题。小车开机后已经有 `/odom`，我们是否还要在自己的 Launch 文件里再启动一次 `controller.launch.py`？本次检查的结论是**不要重复启动**。沿着下面的树读到第三层，就能找到原因。
 
@@ -43,7 +51,7 @@ ros2 topic info /cmd_vel -v
 ros2 topic info /ros_robot_controller/set_motor -v
 ```
 
-观察前者没有发布者时，后者是否仍有两个发布者。再打开 [check_sources.py](../ros2_ws/src/mentorpi_bringup/mentorpi_bringup/check_sources.py)，它逐个调用相同的查询，把五个话题与**没有上层速度源的台架待机方案**对比。原来的[练习脚本](../examples/ackermann_control/check_sources.py)从项目源码目录加载同一份检查逻辑。
+观察前者没有发布者时，后者是否仍有两个发布者。再打开 [check_sources.py](../../ros2_ws/src/mentorpi_bringup/mentorpi_bringup/check_sources.py)，它逐个调用相同的查询，把五个话题与**没有上层速度源的台架待机方案**对比。原来的[练习脚本](../../examples/ackermann_control/check_sources.py)从项目源码目录加载同一份检查逻辑。
 
 | 话题 | 待机方案的发布者 | 厂商默认模式实测 |
 |---|---|---|
@@ -57,7 +65,7 @@ ros2 topic info /ros_robot_controller/set_motor -v
 
 ## 第一个自建启动入口
 
-[bench_check.launch.py](../ros2_ws/src/mentorpi_bringup/launch/bench_check.launch.py) 只执行检查并打印结果。它不会包含厂商的 controller.launch.py，也不启动新的底盘驱动。用电脑容器的 Bash 复现无设备情形。
+[bench_check.launch.py](../../ros2_ws/src/mentorpi_bringup/launch/bench_check.launch.py) 只执行检查并打印结果。它不会包含厂商的 controller.launch.py，也不启动新的底盘驱动。用电脑容器的 Bash 复现无设备情形。
 
 ```bash
 cd /workspaces/Learning-ROS2/ros2_ws
@@ -122,7 +130,7 @@ ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=99 ros2 launch mentorpi_bringup bench_check.l
 
 - 现场确认前轮目视回正，车端舵机 3 的配置偏移为 0。驱动对 1、2 号通道交换编号，3 号通道保持不变。未调用阻塞式位置回读服务，未测量实际轮角。
 - 第二次采样时电压为 6.911～6.924 V。车端代码配置的低压告警值为 0x1af4，即 6900 mV。它是告警参数，不代表硬件会自动停止电机。考虑到静置电压接近此值，本次先充电。树莓派接受了正常关机请求，随后 SSH 离线。
-- [小角度预览](../examples/ackermann_control/steering_preview.py)只生成本地 Python 字典。用 1500 + int(2000 × 名义角度 / 180) 得到 1500、1550、1500、1450、1500。正负 4.5° 是这次的离线示例，实际偏转方向、角度和回中仍要观察。预览没有 ROS 发布器，不会改变舵机偏移或驱动电机。
+- [小角度预览](../../examples/ackermann_control/steering_preview.py)只生成本地 Python 字典。用 1500 + int(2000 × 名义角度 / 180) 得到 1500、1550、1500、1450、1500。正负 4.5° 是这次的离线示例，实际偏转方向、角度和回中仍要观察。预览没有 ROS 发布器，不会改变舵机偏移或驱动电机。
 
 ## 首次转向台架实验
 
@@ -141,3 +149,18 @@ ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=99 ros2 launch mentorpi_bringup bench_check.l
 按驱动公式，名义角度 = (位置指令 − 1500) × 180 / 2000。连杆几何、装配偏差和间隙都会影响实际轮角。后续应分别测量左右轮角或低速转弯半径，再标定转角增益。这次绕过了速度转换层，尚未验证从 Pure Pursuit 经 Twist 到实际行驶方向的整条链路。
 
 最后一组的电压记录为 8.006～8.027 V。测试发布器退出后复查 4 秒，五个控制话题均未收到消息，舵机和电机接口均仅剩 `/odom_publisher` 注册发布，雷达与里程计仍在线。没有修改厂商文件或开机配置。驱动轮、独立停机和底板断联保护尚未验证。
+
+## 思考题与答案
+
+为什么 /cmd_vel 没有发布者也不能认定底盘已隔离？
+
+<details>
+<summary>查看答案</summary>
+
+手势程序能直接发电机消息，手柄等应用还有其他速度和舵机入口。需要核对底层话题及所有控制来源。
+
+</details>
+
+---
+
+[上一节 15a · 控制来源与失效处理](15a-authority.md) · [课程目录](../README.md) · [下一节 16 · 后轮转速与失联保护](16-motor-watchdog.md)

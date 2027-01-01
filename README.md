@@ -1,16 +1,26 @@
 # Learning ROS 2 · 阿克曼小车的家庭自主探索与任务导航
 
+**[打开完整课程目录](docs/README.md)**　预备课 A1～A9、主课 01～21，按主题或课号查看讲义、源码、实验和思考题答案。
+
+**实车架构总览**　[控制指令、传感器与里程计数据流](docs/00-system-architecture.md)按电脑、树莓派和 STM32 分层，附两张流程图、话题表和源码索引。
+
 让 MentorPi-A1 在没有预先地图的家里，从 Home 出发，自己选择探索路线，找到指定站点，按顺序停靠，再返回出发点。第一版用停车等待模拟配送，全程空载。
 
-**当前进度**　电脑端已完成 [AMCL 自主送货仿真](simulation/DELIVERY_AMCL.md)和[纸箱避障实验](simulation/AVOID.md)。实车已验证[雷达读取](examples/lidar_sector/README.md)和[停车决策预览](examples/ackermann_control/STOP.md)。[转向台架实验](docs/08-bench-preparation.md#首次转向台架实验)确认 3 号舵机位置值增大向左、减小向右，1500 目视回中。实际轮角未标定，尚未驱动后轮。
+**当前进度**　电脑端已完成 [AMCL 自主送货仿真](docs/06-autonomous-delivery/09-delivery-amcl.md)和[纸箱避障实验](docs/05-motion-planning/10-avoidance.md)。实车已验证[雷达读取](docs/02-perception/a6-lidar-rviz.md)和[停车决策预览](docs/03-motion-control/a9-stop-preview.md)。[转向台架实验](docs/07-sim-to-real/15b-bench.md#首次转向台架实验)确认 3 号舵机位置值增大向左、减小向右，1500 目视回中。实际轮角未标定，尚未驱动后轮。
 
-**实车接入**　[第 12 节实车检查](docs/04-mentorpi-inventory.md)确认当前里程计依赖速度指令积分。[第 13 节停车预览包](docs/05-stop-preview.md)已在树莓派上读到真实雷达。[第 14 节 rosbag2 回放](docs/06-rosbag.md)用 134 帧雷达复现停车判断。第 15 节先[模拟控制权冲突](docs/07-control-authority.md)，再[临时隔离并核对五个底盘接口](docs/08-bench-preparation.md)。隔离没有持久化。[第 16 节后轮转速与失联保护](docs/09-motor-watchdog.md)完成了车端数值对照和离线失联实验。按[实车集成路线](docs/03-sim-to-real.md)，轮动前仍需确认独立停机方式和下层失联保护。
+**实车接入**　[第 12 节实车检查](docs/07-sim-to-real/12-inventory.md)确认当前里程计依赖速度指令积分。[第 13 节停车预览包](docs/07-sim-to-real/13-preview-package.md)已在树莓派上读到真实雷达。[第 14 节 rosbag2 回放](docs/07-sim-to-real/14-rosbag.md)用 134 帧雷达复现停车判断。第 15 节先[模拟控制权冲突](docs/07-sim-to-real/15a-authority.md)，再[临时隔离并核对五个底盘接口](docs/07-sim-to-real/15b-bench.md)。隔离没有持久化。[第 16 节后轮转速与失联保护](docs/07-sim-to-real/16-motor-watchdog.md)完成了车端数值对照和离线失联实验。按[实车集成路线](docs/07-sim-to-real/roadmap.md)，轮动前仍需确认独立停机方式和下层失联保护。
 
-**第 17 节**　已确认 M2 接左后轮，M4 接右后轮。[底板失联锁定与首次轮动实验设计](docs/10-board-guard.md)在电脑上验证超时和重连逻辑。实车固件的超时行为、两轮实际转动方向仍待验证。
+**第 17 节**　已确认 M2 接左后轮，M4 接右后轮。[底板失联锁定与首次轮动实验设计](docs/07-sim-to-real/17-board-guard.md)在电脑上验证超时和重连逻辑。实车固件的超时行为、两轮实际转动方向仍待验证。
 
-**第 18 节上**　[后轮台架只读预检](docs/11-bench-observation.md)发现厂商控制来源已恢复，关节消息没有提供有效的双后轮速度。当前尚未轮动。
+**第 18 节上**　[后轮台架只读预检](docs/07-sim-to-real/18a-observation.md)发现厂商控制来源已恢复，关节消息没有提供有效的双后轮速度。当前尚未轮动。
 
-**第 18 节下**　[RF2O 激光里程计方向实验](docs/12-rf2o.md)在树莓派独立 ROS 域中对照模拟前进 20 cm 和两段真实雷达数据。重排射线后前进符号正确，航向偏差待排查。未接入 EKF。
+**第 18 节下**　[RF2O 激光里程计方向实验](docs/08-state-estimation/18b-rf2o.md)在树莓派独立 ROS 域中对照模拟前进 20 cm 和两段真实雷达数据。重排射线后前进符号正确，航向偏差待排查。未接入 EKF。
+
+**第 19 节**　[扫描匹配与走廊退化](docs/08-state-estimation/19-scan-matching.md)对照平行墙、端墙和侧墙凹槽，分别用点到线模型和车上的 RF2O 验证同一段模拟前进运动。
+
+**第 20 节**　[卡尔曼增益与方向相关的测量误差](docs/08-state-estimation/20-kalman.md)用上节的走廊数据演示一维预测与更新、二维协方差旋转，以及如何只融合有约束的方向。
+
+**第 21 节**　[EKF 雅可比与位姿误差传播](docs/08-state-estimation/21-ekf-pose.md)从 5° 航向误差出发，计算直行 3 m 后的横向不确定性，再用横向位置观测修正航向。附实车 IMU 与单束雷达的短采样统计。
 
 [最终演示](#最终演示) · [硬件与场地](#硬件与场地) · [八个开发阶段](#八个开发阶段) · [近期学习清单](#近期学习清单) · [开发与版本管理](#开发与版本管理) · [验收与实验](#验收与实验)
 
@@ -47,7 +57,7 @@
 | 实车 | MentorPi-A1 阿克曼底盘，树莓派 5、STM32 控制器、深度相机和激光雷达 |
 | 雷达 | 实车使用 `sclidar`，节点 `/sclidar_node` 在 `/scan_raw` 发布 `sensor_msgs/msg/LaserScan`。实测接收频率约 10 Hz，每圈约 400 个方向，角度间隔 0.9° |
 | 深度相机 | 厂商模型中相机坐标原点离地约 12 cm。实车型号、光心高度、俯仰角和有效识别距离待测 |
-| 车辆运动 | 车端源码给出轴距 0.145 m、轮距 0.133 m、轮径 0.067 m。车端转角软件限幅为 ±40°，资料包为 29°，实车可用转角和最小转弯半径待标定。见[阿克曼控制实验](examples/ackermann_control/README.md) |
+| 车辆运动 | 车端源码给出轴距 0.145 m、轮距 0.133 m、轮径 0.067 m。车端转角软件限幅为 ±40°，资料包为 29°，实车可用转角和最小转弯半径待标定。见[阿克曼控制实验](docs/03-motion-control/a8-ackermann.md) |
 | 里程计 | 资料版代码使用速度指令积分。核对车上代码和编码器反馈后，再确定状态估计方案 |
 
 直接使用家中同一楼层的可通行区域，保留家具和走廊布局。初期从一个房间开始，验证后扩展到多个房间。关闭的房门、无法穿过的窄缝和不可观测区域不计入已探索范围。
@@ -74,6 +84,8 @@
 **三个里程碑**　Phase 2 结束时能控制并测量真实车辆运动。Phase 4 结束时能在已知地图上模拟配送。Phase 7 结束时能在未知家庭环境里自主寻找并按序访问站点。
 
 ## 近期学习清单
+
+以下清单保留最初的 WSL 和实车练习安排，编号只在本清单中使用。现在从[课程目录](docs/README.md)按预备课和主课学习。
 
 ### 第 1～4 课 · 在 WSL 学 ROS 2
 
@@ -103,7 +115,7 @@ ros2 topic hz /chatter
 
 ### 第 5～9 课 · 连接实车
 
-动手练习：[实车第一课 · 创建 Python 功能包，订阅激光雷达](docs/01-lidar-reader.md)。用第 2、3 课的建包和订阅知识完成第 7 课的实车读取。
+动手练习：[实车第一课 · 创建 Python 功能包，订阅激光雷达](docs/02-perception/a5-laser-scan.md)。用第 2、3 课的建包和订阅知识完成第 7 课的实车读取。
 
 - [ ] **第 5 课**　用 VS Code Remote SSH 连接树莓派，区分宿主机和容器，确认共享目录和 Git 工作副本。
 - [ ] **第 6 课**　记录实车 ROS 2 版本、节点、话题和坐标系，画出传感器到控制器的数据流。
@@ -113,7 +125,7 @@ ros2 topic hz /chatter
 
 ## 开发与版本管理
 
-电脑端优先使用 [Humble 开发容器](docs/02-humble-docker.md)。用 VS Code 重新在容器中打开项目，在新终端运行 `bash examples/lidar_sector/run.sh demo` 即可观察模拟雷达。前面的 Lyrical 命令仅用于原 WSL 环境。
+电脑端优先使用 [Humble 开发容器](docs/01-foundations/a1-humble-docker.md)。用 VS Code 重新在容器中打开项目，在新终端运行 `bash examples/lidar_sector/run.sh demo` 即可观察模拟雷达。前面的 Lyrical 命令仅用于原 WSL 环境。
 
 | 位置 | 已知状态 | 分工 |
 | --- | --- | --- |
@@ -174,7 +186,7 @@ cd /home/ubuntu/shared/Learning-ROS2 && test -w . && mkdir -p ros2_ws/src && ls 
 
 SSH 保存文件只会更新远端工作副本，推送后其他设备才能通过 GitHub 拉取。各环境分别构建，厂商工作空间 `/home/ubuntu/ros2_ws` 保持独立。`.gitignore` 排除常见构建产物和本地记录。将家庭地图和影像放在项目根目录的 `local_data/` 下，提交前检查暂存文件，密码和密钥不要放进项目。
 
-计划按需建立 `ros2_ws/src/`（ROS 2 功能包）、`algorithms/`（独立算法）、`simulation/`（仿真）、`docs/`（实验笔记）、`tests/`（测试）和 `dashboard/`（监控界面）。
+现有代码分布在 `ros2_ws/src/`（ROS 2 功能包）、`examples/`（独立实验）和 `simulation/`（仿真）。讲义与实验记录统一放在 [docs/](docs/README.md)。按需增加 `algorithms/`、`tests/` 和 `dashboard/`。
 
 ## 验收与实验
 

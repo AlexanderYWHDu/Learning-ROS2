@@ -1,5 +1,13 @@
 # 第 16 节 · 后轮转速与失联保护
 
+**学习目标**　区分上层请求过期、下行中断和实际停转。
+
+[课程目录](../README.md) · [源码入口 · motor_watchdog.py](../../examples/ackermann_control/motor_watchdog.py)
+
+## 核心原理与代码
+
+轮胎每转一圈走 $\pi D$，目标转速为 $v_{wheel}/(\pi D)$。先算地面速度，再应用电机安装方向的符号。分别观察上层进程退出和下行链路中断。
+
 **问题**　控制器最后要求小车以 0.05 m/s 直行，然后进程退出。250 ms 后，谁还在运行？谁能把零速送到底板？
 
 在电脑项目根目录运行下面的命令。只用 Python 3.10 以上的标准库，Humble 容器中把 python 换成 python3。
@@ -8,7 +16,7 @@
 python examples/ackermann_control/motor_watchdog.py
 ```
 
-[实验脚本](../examples/ackermann_control/motor_watchdog.py)只用本机进程和内存，不创建 ROS 发布器，不打开串口。车端另行核对了纯运动学函数的返回值，没有发布运动指令。
+[实验脚本](../../examples/ackermann_control/motor_watchdog.py)只用本机进程和内存，不创建 ROS 发布器，不打开串口。车端另行核对了纯运动学函数的返回值，没有发布运动指令。
 
 ## 1 · 从速度到通道
 
@@ -34,7 +42,7 @@ M4 = +(v + ωW/2) / (πD)
 
 ## 2 · 真实进程退出，独立监控仍运行
 
-先读 sender 和 run_process_demo。子进程约每 50 ms 给父进程发送一个 0.05 的模拟请求，累计五次后直接退出。父进程复用[上节的 PreviewGate](../examples/ackermann_control/authority.py)，假设雷达持续为 GO。计时起点是收到最后一条请求的时刻。
+先读 sender 和 run_process_demo。子进程约每 50 ms 给父进程发送一个 0.05 的模拟请求，累计五次后直接退出。父进程复用[上节的 PreviewGate](../../examples/ackermann_control/authority.py)，假设雷达持续为 GO。计时起点是收到最后一条请求的时刻。
 
 - 收不到下一条请求时，父进程仍每隔约 10 ms 检查一次单调时钟。它不靠管道关闭通知触发停车。
 - 阈值是 250 ms。本次 Windows 观察到 251 ms、Humble 容器观察到 255 ms 后预览归零。操作系统调度会让每次结果略有不同。
@@ -62,4 +70,19 @@ M4 = +(v + ωW/2) / (πD)
 
 目前在已检查的代码中未确认底板有电机通信超时。资料包不能证明已烧录的固件版本。下一步应核实实际固件行为和独立于上层进程的停机保障。后续台架测试要分别记录请求停止、零速送达、轮子实际停转三个时刻，并验证恢复连接后不会自行起步。当前没有驱动实车后轮或制造真实通信故障。
 
-[自动测试](../examples/ackermann_control/test_motor_watchdog.py)覆盖五组车端数值、子进程退出、零速与无消息、超时边界和两层计时。
+[自动测试](../../examples/ackermann_control/test_motor_watchdog.py)覆盖五组车端数值、子进程退出、零速与无消息、超时边界和两层计时。
+
+## 思考题与答案
+
+0.2 m/s 匀速持续 500 ms，清除目标之前移动了多远？
+
+<details>
+<summary>查看答案</summary>
+
+0.10 m。这段距离还没有包含随后减速到停稳的距离，也不能当作实测制动距离。
+
+</details>
+
+---
+
+[上一节 15b · 启动树与转向台架](15b-bench.md) · [课程目录](../README.md) · [下一节 17 · 底板超时与重连锁定](17-board-guard.md)

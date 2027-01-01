@@ -1,4 +1,12 @@
-# 第 15 节上 · 谁能让小车动，谁能让它停？
+# 第 15 节上 · 控制来源与失效处理
+
+**学习目标**　检测多源冲突、超时和重新使能。
+
+[课程目录](../README.md) · [源码入口 · authority.py](../../examples/ackermann_control/authority.py)
+
+## 核心原理与代码
+
+把请求的年龄写成 $t_{now}-t_{last}$。先处理过期与冲突，再决定新请求能否生效。对照 `authority.py` 的状态变化区分正常停车和超时锁定。
 
 **先做一个预测。** 自动驾驶要求停车，同一个处理周期里手柄又请求前进 0.08 m/s。如果两个回调都能写入电机接口，哪条指令会生效？再想一步，如果它们都停止发消息，谁来清除最后的目标速度？
 
@@ -34,7 +42,7 @@ R = L / tan(δ) ≈ 0.398 m
 | `/controller/cmd_vel` | 偏航角速度 ω | 5 | 直接进入通用回调，跳过上一行的限幅 |
 | `/app/cmd_vel` | 等效转角 δ，单位 rad | 0 | 行驶时转换成 ω，静止时另有直接控制舵机的分支 |
 
-上述数值是软件实现，机械极限和实际正方向仍待测。详见[第一个阿克曼模型实验](../examples/ackermann_control/README.md)。
+上述数值是软件实现，机械极限和实际正方向仍待测。详见[第一个阿克曼模型实验](../03-motion-control/a8-ackermann.md)。
 
 ## 为什么只检查 /cmd_vel 会漏掉问题
 
@@ -60,7 +68,7 @@ ros2 topic info /ros_robot_controller/pwm_servo/set_state -v
 python examples/ackermann_control/authority.py
 ```
 
-打开 [authority.py](../examples/ackermann_control/authority.py)。先看 main 中的事件，再看 PreviewGate.step。事件用毫秒表示，所以可以直接跳到下一个关心的时间点。输入的 GO 和 NEAR 均为模拟状态。
+打开 [authority.py](../../examples/ackermann_control/authority.py)。先看 main 中的事件，再看 PreviewGate.step。事件用毫秒表示，所以可以直接跳到下一个关心的时间点。输入的 GO 和 NEAR 均为模拟状态。
 
 - `last_value` 表示简单保留最后一次速度请求的假设模型，用来说明风险。实车底板是否这样做仍待确认。
 - `gate_mps` 表示先检查控制权和状态后给出的直行预览值。没有 ROS 发布器，输出仅供观察。
@@ -82,7 +90,7 @@ python examples/ackermann_control/authority.py
 
 本例选择严格的故障锁定策略。以后做动态避障时，可把正常遇障等待和通信故障分开处理。这里的来源标签、同源时间戳和人工选源都是模拟输入。实际 Twist 没有来源或时间戳字段，不能靠读取 Twist 本身识别是谁发送或何时生成。
 
-**动手改一行。** 在 100 ms 处把两条请求顺序对调。预期 last_value 从 0.08 变成 0，gate_mps 两次都是 0。这个对照也包含在[自动测试](../examples/ackermann_control/test_authority.py)中。
+**动手改一行。** 在 100 ms 处把两条请求顺序对调。预期 last_value 从 0.08 变成 0，gate_mps 两次都是 0。这个对照也包含在[自动测试](../../examples/ackermann_control/test_authority.py)中。
 
 ## 为什么要先检查超时，再接收新指令
 
@@ -119,3 +127,18 @@ if now_ms - self.last.stamp_ms >= COMMAND_MS:
 资料包 `RosRobotControllerLite_ros_0806.zip` 的 `packet_handle.c` 第 400～420 行写入电机速度目标或将其置零。`stm32f4xx_it.c` 第 430 行调用电机控制，`encoder_motor.c` 第 40 行起根据反馈更新 PID。该代码体现了底板速度闭环与上层指令积分里程计可以同时存在。尚未确认实车烧录版本，也没有确认断联会自动清除目标。
 
 **进入第 15 节下半节前**，先确认现场独立停机方式、车身固定与驱动轮离地、控制源隔离和底层超时保护方案。台架实验需有人现场看护，分别记录零速、转向回中、发令进程退出、下层断联和重连后的实际行为。不要依靠本课脚本或远程 SSH 作为急停。
+
+## 思考题与答案
+
+为什么收到新请求前还要先检查上一次请求？
+
+<details>
+<summary>查看答案</summary>
+
+先刷新时间会掩盖已经发生的中断。应优先识别超时并锁定，恢复时重新授权。
+
+</details>
+
+---
+
+[上一节 14 · rosbag2 录制和回放](14-rosbag.md) · [课程目录](../README.md) · [下一节 15b · 启动树与转向台架](15b-bench.md)

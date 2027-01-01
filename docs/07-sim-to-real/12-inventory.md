@@ -1,5 +1,13 @@
 # 第 12 节 · MentorPi 实车只读检查
 
+**学习目标**　分辨节点存在、话题连接、真实数据与独立测量。
+
+[课程目录](../README.md) · [后续只读观测工具 · bench_observe.py](../../examples/ackermann_control/bench_observe.py)
+
+## 核心原理与代码
+
+`bench_observe.py` 是后续只读观测工具。判断里程计来源要继续追到车端 `odom_publisher_node.py` 中的 $\Delta x=v\cos\psi\,\Delta t$。关键是 v 由什么产生。读下表时把订阅关系和实际到达的消息分开。
+
 **车上能读到连续的位姿估计，但还没有独立的行驶距离反馈接入当前 EKF。** 第一次实车标定要用地面标记和卷尺核对距离。不能用同一条速度指令算出里程，再拿这个里程证明小车走准了。
 
 本次通过 rosbridge 只读检查运行中的 ROS 图、参数和消息，并对照车端 `odom_publisher_node.py`。车型参数为 `MentorPi_Acker`。没有发布控制消息、修改车端配置或录包。
@@ -44,7 +52,7 @@ odom → base_footprint → base_link
 | `/ros_robot_controller/set_motor` | `/odom_publisher`、`/hand_gesture` | `/ros_robot_controller` |
 | `/ros_robot_controller/pwm_servo/set_state` | 上述五个应用加 `/odom_publisher` 和 `/init_pose` | `/ros_robot_controller` |
 
-6 秒内以上各入口均未收到控制消息。手势节点可以直接发电机消息，单独检查速度话题无法排除其他控制源。三个速度入口对转向的解释见[阿克曼控制接口](../examples/ackermann_control/README.md)。EKF 的 `sensor_timeout = 2.0` 是滤波器参数，不能用来判断电机断联后多久停转。
+6 秒内以上各入口均未收到控制消息。手势节点可以直接发电机消息，单独检查速度话题无法排除其他控制源。三个速度入口对转向的解释见[阿克曼控制接口](../03-motion-control/a8-ackermann.md)。EKF 的 `sensor_timeout = 2.0` 是滤波器参数，不能用来判断电机断联后多久停转。
 
 ## 下一次实验
 
@@ -58,6 +66,21 @@ ros2 topic echo /diagnostics --once
 ros2 topic hz /odom
 ```
 
-1. 核对 QoS 和 EKF 告警，静止录制雷达、IMU、两路里程计、TF 和诊断。沿用[实车路线](03-sim-to-real.md)的本地存储和独立 ROS 域回放方式，先复现停车预览。
+1. 核对 QoS 和 EKF 告警，静止录制雷达、IMU、两路里程计、TF 和诊断。沿用[实车路线](roadmap.md)的本地存储和独立 ROS 域回放方式，先复现停车预览。
 2. 在任何轮动实验前确认独立停机方式、控制源互斥和车端超时保护。固定车身、驱动轮离地后再验证失联、发令进程退出及重新连接的行为。
 3. 落地后用独立地标测量直线和圆弧误差。根据实测漂移决定是否引入激光里程计。相机 TF 问题可与雷达路线分开处理。
+
+## 思考题与答案
+
+订阅者存在能证明激光里程计工作了吗？
+
+<details>
+<summary>查看答案</summary>
+
+不能。还要看发布者、实际接收、时间戳和坐标系。本次正式域的 /odom_rf2o 没有发布者。
+
+</details>
+
+---
+
+[上一节 11 · TF 坐标变换与定位链](../04-mapping-localization/11-tf.md) · [课程目录](../README.md) · [下一节 13 · 把停车预览封装为 ROS 2 包](13-preview-package.md)

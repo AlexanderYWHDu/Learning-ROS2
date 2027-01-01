@@ -1,4 +1,12 @@
-# 实车第一课 · 用 Python 读取一帧激光雷达数据
+# 预备课 A5 · 从 LaserScan 下标恢复角度
+
+**学习目标**　保留原始下标，计算有效回波的距离和方向。
+
+[课程目录](../README.md) · [源码入口 · lidar_reader.py](../../ros2_ws/src/lidar_visualizer/lidar_visualizer/lidar_reader.py)
+
+## 核心原理与代码
+
+仓库里的 `lidar_callback` 目前只打印束数。本节 `on_scan` 是扩展练习，已有包可以跳过创建步骤。第 0 束朝向 $\theta_{min}$，第 i 束与它相隔 i 个等角间隔，所以 $\theta_i=\theta_{min}+i\Delta\theta$。反过来，先把方向换到扫描覆盖的角度区间，再取 $i=\mathrm{round}((\theta-\theta_{min})/\Delta\theta)$ 并检查下标。实车一帧 400 束，最后一束是 $399\times0.9°=359.1°$。
 
 **目标**　用自己的 ROS 2 节点回答三个问题。一圈有多少束？其中多少束有效？最近的有效回波在哪个方向、距离多远？
 
@@ -143,4 +151,17 @@ ros2 topic info /scan_raw -v
 
 找到 `/lidar_reader` 对 `/scan_raw` 的订阅。回到运行节点的终端按 `Ctrl+C`，稍等片刻再检查，观察哪一条订阅消失了。其他程序也会创建订阅，因此不要假设总数一定是 1。
 
-**思考题**　若角度起点为 0°，步长为 0.9°，前四束距离为 `[0.8, NaN, 0.3, 0.9]` 米，最近回波对应的角度是多少？如果先删除 NaN 再编号，为什么会算错？
+## 思考题与答案
+
+若角度起点为 0°，步长为 0.9°，前四束距离为 `[0.8, NaN, 0.3, 0.9]` 米，最近回波对应的角度是多少？如果先删除 NaN 再编号，为什么会算错？
+
+<details>
+<summary>查看答案</summary>
+
+0.3 m 是原数组第 2 号束，角度为 1.8°。若先删除 NaN 再编号，会把它误算成第 1 号束的 0.9°。
+
+</details>
+
+---
+
+[上一节 A4 · 工作空间、Python 功能包与构建](../01-foundations/a4-workspace.md) · [课程目录](../README.md) · [下一节 A6 · 前方扇区、RViz2 与远程雷达](a6-lidar-rviz.md)

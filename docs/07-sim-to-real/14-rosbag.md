@@ -1,6 +1,14 @@
-# 第 14 节 · 小车关机后，怎么复现实车雷达判断？
+# 第 14 节 · rosbag2 录制和回放
 
-在车上用 rosbag2 记录话题，在电脑上把记录的消息按原来的节奏重新发布。[第 13 节的预览节点](05-stop-preview.md)仍然订阅 `/scan_raw`，因此改动算法后，可以用完全相同的 134 帧雷达比较结果。
+**学习目标**　用同一组雷达帧复现算法结果。
+
+[课程目录](../README.md) · [源码入口 · inspect_bag.py](../../examples/rosbag/inspect_bag.py)
+
+## 核心原理与代码
+
+对同一组 N 帧数据，按首尾消息时间估计平均频率 $f=(N-1)/(t_{last}-t_{first})$。先核对原始帧数和时间轴，再逐帧比较状态。回放倍速会改变电脑等待时间。
+
+在车上用 rosbag2 记录话题，在电脑上把记录的消息按原来的节奏重新发布。[第 13 节的预览节点](13-preview-package.md)仍然订阅 `/scan_raw`，因此改动算法后，可以用完全相同的 134 帧雷达比较结果。
 
 ## 先在电脑上回放
 
@@ -11,7 +19,7 @@ cd /workspaces/Learning-ROS2
 bash examples/rosbag/replay.sh local_data/bags/stationary_20261229055800
 ```
 
-[回放脚本](../examples/rosbag/replay.sh) 使用本机 ROS 域 97，只重放雷达并生成时钟。它自动启动预览，播放结束后留出时间观察断流，再退出。重新构建可参考[第 13 节](05-stop-preview.md)。家庭录包没有提交到 Git，换电脑后需单独复制整个录包目录，或替换成自己的录包路径。
+[回放脚本](../../examples/rosbag/replay.sh) 使用本机 ROS 域 97，只重放雷达并生成时钟。它自动启动预览，播放结束后留出时间观察断流，再退出。重新构建可参考[第 13 节](13-preview-package.md)。家庭录包没有提交到 Git，换电脑后需单独复制整个录包目录，或替换成自己的录包路径。
 
 | 终端状态 | 这次发生了什么 | 预览速度 |
 |---|---|---|
@@ -54,7 +62,7 @@ ros2 bag play "$bag" --clock 50 --topics /scan_raw
 
 ## 逐帧核对
 
-使用上面终端二的环境运行[离线检查脚本](../examples/rosbag/inspect_bag.py)。它读取这七类消息，按录制时间逐帧跑停车算法，不创建 ROS 节点。它可以统计每帧的判断，但录包结束后不会有新帧触发计算，定时器行为要用实际回放验证。
+使用上面终端二的环境运行[离线检查脚本](../../examples/rosbag/inspect_bag.py)。它读取这七类消息，按录制时间逐帧跑停车算法，不创建 ROS 节点。它可以统计每帧的判断，但录包结束后不会有新帧触发计算，定时器行为要用实际回放验证。
 
 ```bash
 python3 examples/rosbag/inspect_bag.py "$bag"
@@ -98,3 +106,18 @@ scp -r "pi@192.168.1.58:/home/pi/docker/tmp/Learning-ROS2/local_data/bags/$name"
 ```
 
 两端均把 `local_data/` 排除在 Git 之外。雷达数据可能反映家庭布局，仅保存在自己的设备上。本次没有录制相机图像、点云或控制话题。
+
+## 思考题与答案
+
+回放暂停时 /clock 也停了，如何发现数据断流？
+
+<details>
+<summary>查看答案</summary>
+
+使用独立的单调时钟检查接收间隔，消息新鲜度另用正确的 ROS 时间轴判断。
+
+</details>
+
+---
+
+[上一节 13 · 把停车预览封装为 ROS 2 包](13-preview-package.md) · [课程目录](../README.md) · [下一节 15a · 控制来源与失效处理](15a-authority.md)

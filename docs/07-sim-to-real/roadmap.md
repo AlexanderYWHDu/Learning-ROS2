@@ -1,13 +1,15 @@
 # MentorPi 实车集成与后续学习路线
 
+[课程目录](../README.md) · [整车架构](../00-system-architecture.md) · [第 12 节实车检查](12-inventory.md)
+
 **已进入台架验证阶段。** 先读数据，再验证底盘，最后逐项接入自主控制。第一段可展示的任务是在家中一个房间内，从 Home 自主驶到地图上的 A 点，停车 5 秒模拟交付。最终目标仍是从空地图出发，找到标签，按 B → A → C 停靠并返回 Home。
 
 按每周 8～12 小时估算，下表从现在起计。周次是排期建议，进度由实测决定。底板断联行为、可用里程计和家里的转弯空间是近期最大的三个不确定因素。
 
 ## 已有基础
 
-- 电脑端已跑通[第 09 节 AMCL 送货](../simulation/DELIVERY_AMCL.md)和[第 10 节纸箱避障](../simulation/AVOID.md)。保留 Gazebo 作为对照，每次换一个环节。
-- 实车已验证[雷达读取](01-lidar-reader.md)及[停车预览](../examples/ackermann_control/STOP.md)。[第 12 节现场记录](04-mentorpi-inventory.md)包含里程计来源、相机内参和 TF 异常。深度流与实际安装角度待确认。[首次转向台架实验](08-bench-preparation.md#首次转向台架实验)只测试舵机，后轮驱动尚未验证。
+- 电脑端已跑通[第 09 节 AMCL 送货](../06-autonomous-delivery/09-delivery-amcl.md)和[第 10 节纸箱避障](../05-motion-planning/10-avoidance.md)。保留 Gazebo 作为对照，每次换一个环节。
+- 实车已验证[雷达读取](../02-perception/a5-laser-scan.md)及[停车预览](../03-motion-control/a9-stop-preview.md)。[第 12 节现场记录](12-inventory.md)包含里程计来源、相机内参和 TF 异常。深度流与实际安装角度待确认。[首次转向台架实验](15b-bench.md#首次转向台架实验)只测试舵机，后轮驱动尚未验证。
 - 第 09 节用 Gazebo 运动增量合成了带漂移的里程计。第 10 节演示的是单个纸箱出现、移除或持续挡路。两者都不能直接证明实车具备相同能力。
 
 ## 第一段 · 一间房、一个目标点
@@ -47,11 +49,11 @@ ros2 topic info /controller/cmd_vel -v
 
 | 接口 | 当前仿真 | 实车要做什么 |
 |---|---|---|
-| 运动指令 | /sim/cmd_vel 的 angular.z 为等效转角 δ，单位 rad | 现有车端 /cmd_vel 和 /controller/cmd_vel 使用角速度 ω，单位 rad/s。按实测限幅后用 ω = v tan(δ) / L 换算。/app/cmd_vel 的静止行为另有分支，详见[车端控制接口](../examples/ackermann_control/README.md) |
+| 运动指令 | /sim/cmd_vel 的 angular.z 为等效转角 δ，单位 rad | 现有车端 /cmd_vel 和 /controller/cmd_vel 使用角速度 ω，单位 rad/s。按实测限幅后用 ω = v tan(δ) / L 换算。/app/cmd_vel 的静止行为另有分支，详见[车端控制接口](../03-motion-control/a8-ackermann.md) |
 | 位姿 | 使用仿真运动增量，Gazebo 真值用于评估 | 用已验证的相对运动和雷达定位，实际测量雷达、车身、后轴间的变换。不要把仿真真值输入带上车 |
 | 停车 | 仿真用固定阈值和程序发零速 | 根据实测制动、延迟和转弯余量定阈值。车端本地处理超时，单独验证发令进程消失后的停车能力 |
 
-电脑负责开发、Gazebo、回放和 RViz。树莓派宿主机负责 Git，MentorPi 容器运行车端节点。先让车端具备独立的停机保护，再按负载决定规划运行位置。保留厂商工作空间，自己的包放在 `ros2_ws/src/`。目录和连接方式见[开发与版本管理](../README.md#开发与版本管理)。
+电脑负责开发、Gazebo、回放和 RViz。树莓派宿主机负责 Git，MentorPi 容器运行车端节点。先让车端具备独立的停机保护，再按负载决定规划运行位置。保留厂商工作空间，自己的包放在 `ros2_ws/src/`。目录和连接方式见[开发与版本管理](../../README.md#开发与版本管理)。
 
 ## 第二段 · 加入视觉、避障和返航
 
